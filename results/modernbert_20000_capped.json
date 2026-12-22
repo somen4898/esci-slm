@@ -1,0 +1,17 @@
+{
+  "model": "answerdotai/ModernBERT-base",
+  "adapter": null,
+  "rows": 1995,
+  "seconds": 64.3,
+  "accuracy": 0.6511278195488722,
+  "macro_f1": 0.4624710375919303,
+  "invalid": 0.0,
+  "f1": {
+    "E": 0.7882487600152613,
+    "S": 0.4338235294117647,
+    "C": 0.294478527607362,
+    "I": 0.3333333333333333
+  },
+  "train_seconds": 1319.7,
+  "eval_ms_per_row": 32.2
+}

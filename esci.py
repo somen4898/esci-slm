@@ -63,15 +63,39 @@ def sample(df: pd.DataFrame, n_rows: int, seed: int = 0) -> pd.DataFrame:
     return df[df.query_id.isin(keep)]
 
 
+def exam(df: pd.DataFrame) -> pd.DataFrame:
+    """The fixed exam every model takes. Pass the val split to choose settings, the test split to report."""
+    return sample(df, n_rows=2000, seed=0)
+
+
+def messages(row) -> list:
+    """The input every model sees, identical in training and scoring: instruction, then query and product."""
+    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": to_prompt(row)}]
+
+
 def to_chat(row) -> dict:
     """One training example in mlx-lm's chat format; the assistant turn is the answer we teach."""
     word = {code: w for w, code in LABELS.items()}[row["esci_label"]].capitalize()
-    return {"messages": [{"role": "system", "content": SYSTEM},
-                         {"role": "user", "content": to_prompt(row)},
-                         {"role": "assistant", "content": word}]}
+    return {"messages": messages(row) + [{"role": "assistant", "content": word}]}
+
+
+SHARES = {"balanced": {"E": .25, "S": .25, "C": .25, "I": .25}, "capped": {"E": .4, "S": .3, "I": .2, "C": .1}}
 
 
 def mix(df: pd.DataFrame, n: int, shares: dict, seed: int = 0) -> pd.DataFrame:
     """n rows with the given label shares (e.g. {"E": 0.4, ...}), shuffled."""
     parts = [df[df.esci_label == label].sample(round(n * share), random_state=seed) for label, share in shares.items()]
     return pd.concat(parts).sample(frac=1, random_state=seed)
+
+
+def gap_interval(gold, pred_a, pred_b, query_ids, n: int = 1000, seed: int = 0) -> tuple[float, float]:
+    """95% interval for macro-F1(a) - macro-F1(b), resampling whole queries (rows of one query move together)."""
+    gold, a, b = (np.asarray(list(x), dtype=object) for x in (gold, pred_a, pred_b))
+    groups = list(pd.Series(range(len(gold))).groupby(list(query_ids)).indices.values())
+    rng = np.random.default_rng(seed)
+    gaps = []
+    for _ in range(n):
+        idx = np.concatenate([groups[i] for i in rng.integers(len(groups), size=len(groups))])
+        gaps.append(score(gold[idx], a[idx])["macro_f1"] - score(gold[idx], b[idx])["macro_f1"])
+    lo, hi = np.percentile(gaps, [2.5, 97.5])
+    return round(float(lo), 3), round(float(hi), 3)

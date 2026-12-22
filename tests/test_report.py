@@ -12,3 +12,10 @@ def test_table_sorts_best_macro_f1_first_and_formats_scores():
     assert lines[0].startswith("| Model |")
     assert lines[2] == "| Sonnet | frontier | **0.52** | 66% | 0.78 | 0.45 | 0.28 | 0.55 | 0% |"
     assert lines[3].startswith("| Always 'Exact' |")
+
+
+def test_latency_table_uses_display_names_and_rounds_to_whole_ms(tmp_path):
+    (tmp_path / "adapters__2b-capped.json").write_text(
+        '{"p50_ms": 186.1, "p95_ms": 236.8, "mean_prompt_tokens": 143.0}')
+    lines = report.latency_table(tmp_path).splitlines()
+    assert lines[2] == "| 2B LoRA · 2k capped · LR 1e-5 (selected on val) | 186 | 237 | 143 |"

@@ -11,7 +11,7 @@ import esci
 name = sys.argv[1]
 adapter = sys.argv[2] if len(sys.argv) > 2 else None
 on_val = os.environ.get("EVAL_SPLIT") == "val"
-rows = esci.sample(esci.split(esci.load())[1 if on_val else 2], n_rows=2000, seed=0)
+rows = esci.exam(esci.split(esci.load())[1 if on_val else 2])
 start = time.perf_counter()
 if name == "always-exact":
     pred = ["E"] * len(rows)
@@ -21,8 +21,7 @@ elif Path(name).is_dir():  # labels written outside this script, e.g. by Claude 
 else:
     from mlx_lm import batch_generate, load
     model, tok = load(name, adapter_path=adapter)
-    prompts = [tok.apply_chat_template([{"role": "system", "content": esci.SYSTEM},
-                                        {"role": "user", "content": esci.to_prompt(r)}],
+    prompts = [tok.apply_chat_template(esci.messages(r),
                                        add_generation_prompt=True, enable_thinking=False)
                for _, r in rows.iterrows()]
     texts = batch_generate(model, tok, prompts, max_tokens=4).texts

@@ -25,7 +25,7 @@ Read `docs/adr/`. The lessons we paid for:
 - Always pass `--grad-checkpoint`: Qwen3.5 runs out of GPU memory without it (ADR-0003).
 - Judge runs by exam scores and `probe.py` (is the model still reading the input?), never by training loss.
 - Choose settings on validation (`EVAL_SPLIT=val`). The test score is recorded, never used to choose (ADR-0004).
-- One GPU job at a time: parallel jobs skew both timings and results.
+- One heavy job at a time, including CPU scripts that call `esci.load()` (`errors.py`, `prepare.py`): the Mac's CPU and GPU share memory, and a parallel data load ran a ModernBERT training out of GPU memory. Parallel jobs also skew timings.
 
 Commands: `uv run pytest`, `python prepare.py <n> [natural|balanced|capped]`, `python baseline.py <model> [adapter]`, `python report.py`.
 

@@ -10,9 +10,9 @@ from mlx_lm import generate, load
 import esci
 
 name, adapter = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else None)
-rows = esci.sample(esci.split(esci.load())[2], n_rows=2000, seed=0).sample(105, random_state=1)
+rows = esci.exam(esci.split(esci.load())[2]).sample(105, random_state=1)
 model, tok = load(name, adapter_path=adapter)
-prompts = [tok.apply_chat_template([{"role": "system", "content": esci.SYSTEM}, {"role": "user", "content": esci.to_prompt(r)}],
+prompts = [tok.apply_chat_template(esci.messages(r),
                                    add_generation_prompt=True, enable_thinking=False) for _, r in rows.iterrows()]
 times = []
 for i, p in enumerate(prompts):

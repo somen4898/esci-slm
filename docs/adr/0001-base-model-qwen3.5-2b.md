@@ -15,3 +15,7 @@ We LoRA-tune [Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B) (Apache-2.0, 2
 ## Consequences
 
 Two things are unproven and get tested before any long run: mlx-lm LoRA on `qwen3_5` (the 0.8B smoke test), and vLLM serving Qwen3.5 on a free Colab T4, which has no bf16. Full evidence: [docs/research/base-models.md](../research/base-models.md).
+
+## Status (end of project)
+
+The 0.8B smoke test and all 2B runs were done on the Mac with mlx-lm. Not done: vLLM serving on a Colab T4, the Qwen3.5-4B second model, and the Gemma/Granite cross-family check. The project ended at the 2B model, so the result may be a Qwen quirk.

@@ -1,0 +1,8 @@
+{
+  "model": "mlx-community/Qwen3.5-2B-4bit",
+  "adapter": "adapters/2b-8k-capped",
+  "requests": 100,
+  "p50_ms": 186.1,
+  "p95_ms": 236.8,
+  "mean_prompt_tokens": 143.0
+}

@@ -74,3 +74,11 @@ def test_mix_takes_exact_label_shares():
     df = pd.DataFrame({"esci_label": ["E"] * 500 + ["S"] * 200 + ["C"] * 50 + ["I"] * 100})
     picked = esci.mix(df, n=100, shares={"E": 0.4, "S": 0.3, "I": 0.2, "C": 0.1})
     assert picked.esci_label.value_counts().to_dict() == {"E": 40, "S": 30, "I": 20, "C": 10}
+
+
+def test_gap_interval_is_zero_for_identical_models_and_positive_when_one_is_always_right():
+    gold = pd.Series(list("ESCIESCIES"))
+    queries = pd.Series([1, 1, 2, 2, 3, 3, 4, 4, 5, 5])
+    assert esci.gap_interval(gold, gold, gold, queries) == (0.0, 0.0)
+    lo, hi = esci.gap_interval(gold, gold, ["E"] * 10, queries)
+    assert 0 < lo <= hi

@@ -1,4 +1,4 @@
-"""Fine-tune ModernBERT-base as a 4-class cross-encoder, score on the fixed eval sample. Usage: python encoder.py <n_train>"""
+"""Fine-tune ModernBERT-base as a 4-class cross-encoder, score on the fixed eval sample. Usage: python encoder.py <n_train> [natural|capped|balanced]"""
 import json
 import os
 import sys
@@ -13,12 +13,13 @@ import esci
 NAME, CODES, EPOCHS, LR, BATCH, MAX_LEN = "answerdotai/ModernBERT-base", "ESCI", 2, 3e-5, 32, 128
 smoke = os.environ.get("ENCODER_SMOKE") == "1"  # tiny CPU run to check the pipeline
 n_train = int(sys.argv[1])
+kind = sys.argv[2] if len(sys.argv) > 2 else "natural"
 device = "cpu" if smoke else "mps" if torch.backends.mps.is_available() else "cpu"
 torch.manual_seed(0)
 
 train, _, test = esci.split(esci.load())  # test is only used for the final score
-train = train.sample(n_train, random_state=0)
-rows = esci.sample(test, n_rows=2000, seed=0)
+train = esci.mix(train, n_train, esci.SHARES[kind]) if kind in esci.SHARES else train.sample(n_train, random_state=0)
+rows = esci.exam(test)
 if smoke:
     rows = rows.head(50)
 
@@ -57,5 +58,8 @@ seconds = time.perf_counter() - start
 result = {"model": NAME, "adapter": None, "rows": len(rows), "seconds": round(seconds, 1), **esci.score(rows.esci_label, pred),
           "train_seconds": round(train_seconds, 1), "eval_ms_per_row": round(seconds / len(rows) * 1000, 1)}
 Path("results").mkdir(exist_ok=True)
-Path(f"results/modernbert_{n_train}.json").write_text(json.dumps(result, indent=2))
+stem = f"modernbert_{n_train}" + ("" if kind == "natural" else f"_{kind}")
+Path("results/preds").mkdir(parents=True, exist_ok=True)
+Path(f"results/preds/{stem}.tsv").write_text("".join(f"{i}\t{p}\n" for i, p in zip(rows.example_id, pred)))
+Path(f"results/{stem}.json").write_text(json.dumps(result, indent=2))
 print(json.dumps(result, indent=2))

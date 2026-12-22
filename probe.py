@@ -1,4 +1,4 @@
-"""Diagnostic: label probabilities on 200 eval rows. Usage: python probe.py <mlx model> [adapter dir ...]"""
+"""Diagnostic: label probabilities on 200 validation rows. Usage: python probe.py <mlx model> [adapter dir ...]"""
 import sys
 
 import mlx.core as mx
@@ -7,14 +7,14 @@ from mlx_lm import load
 
 import esci
 
-rows = esci.sample(esci.split(esci.load())[2], n_rows=2000, seed=0).sample(200, random_state=0)
+rows = esci.exam(esci.split(esci.load())[1]).sample(200, random_state=0)  # validation: probing steers decisions
 for adapter in sys.argv[2:] or [None]:
     model, tok = load(sys.argv[1], adapter_path=adapter or None)
     ids = [tok.encode(w, add_special_tokens=False)[0] for w in ("Exact", "Substitute", "Complement", "Irrelevant")]
     assert len(set(ids)) == 4, "label words must start with distinct tokens"
     probs = []
     for _, r in rows.iterrows():
-        t = tok.apply_chat_template([{"role": "system", "content": esci.SYSTEM}, {"role": "user", "content": esci.to_prompt(r)}],
+        t = tok.apply_chat_template(esci.messages(r),
                                     add_generation_prompt=True, enable_thinking=False)
         p = mx.softmax(model(mx.array([t]))[0, -1].astype(mx.float32))
         probs.append(np.array(p[mx.array(ids)]))

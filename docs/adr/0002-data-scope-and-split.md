@@ -9,4 +9,4 @@
 
 ## Consequences
 
-The labels are imbalanced, with Exact at 65.1% of the test set and Complement at 2.6%. A model that always answers "Exact" scores 65.1% accuracy and learns nothing, so **macro-F1** (the average of per-label F1, which weights every label equally) is the headline metric and accuracy is secondary. Humans agreed with the gold labels only 91% of the time, and most disagreements were Substitute vs Irrelevant (ESCI paper, section 2.2). Don't expect anything near 100%.
+The labels are imbalanced, with Exact at 65.1% of the full test split and Complement at 2.6% (our 1,995-row exam sample: 71% and 1.9%). A model that always answers "Exact" scores that share as accuracy and learns nothing, so **macro-F1** (the average of per-label F1, which weights every label equally) is the headline metric and accuracy is secondary. Humans agreed with the gold labels only 91% of the time, and most disagreements were Substitute vs Irrelevant (ESCI paper, section 2.2). Don't expect anything near 100%.
