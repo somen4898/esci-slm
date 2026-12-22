@@ -5,6 +5,7 @@ All models scored on the same 1,995-row sample of the official ESCI test split (
 | Model | Group | Macro-F1 | Accuracy | F1 Exact | F1 Substitute | F1 Complement | F1 Irrelevant | Invalid |
 |---|---|---|---|---|---|---|---|---|
 | Claude Sonnet 5.5, prompted | frontier | **0.52** | 66% | 0.78 | 0.45 | 0.28 | 0.55 | 0% |
+| 2B LoRA · 2k ex · LR 1e-5 | fine-tuned | **0.39** | 72% | 0.85 | 0.36 | 0.00 | 0.34 | 0% |
 | 0.8B LoRA · 2k ex · LR 1e-5 | fine-tuned | **0.31** | 69% | 0.83 | 0.28 | 0.00 | 0.14 | 0% |
 | Qwen3.5-2B, untuned | baseline | **0.29** | 41% | 0.50 | 0.31 | 0.00 | 0.35 | 0% |
 | 0.8B LoRA · 400 ex · LR 1e-4 (collapsed) | fine-tuned | **0.21** | 71% | 0.83 | 0.00 | 0.00 | 0.00 | 0% |
