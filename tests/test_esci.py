@@ -39,3 +39,23 @@ def test_split_drops_train_rows_of_queries_that_are_also_in_official_test():
     train, val, test = esci.split(df, val_frac=0, seed=0)
     assert set(train.query_id) == {1} and val.empty
     assert len(test) == 2  # test keeps all its rows
+
+
+def test_score_matches_hand_worked_example():
+    # Worked by hand. Per-label F1 = 2*TP / (times predicted + times true):
+    # E: 2*2/(2+3)=0.8  S: 2*1/(2+1)=0.667  C: 0/(0+1)=0  I: 2*1/(1+1)=1  -> macro = 0.6167
+    gold = ["E", "E", "S", "C", "I", "E"]
+    pred = ["E", "S", "S", None, "I", "E"]  # None = invalid answer, must count as wrong
+    s = esci.score(gold, pred)
+    assert round(s["accuracy"], 4) == 0.6667
+    assert round(s["macro_f1"], 4) == 0.6167
+    assert round(s["invalid"], 4) == 0.1667
+
+
+def test_sample_takes_whole_queries_up_to_the_row_budget():
+    df = pd.DataFrame({"query_id": [1, 1, 1, 2, 2, 3, 3, 3, 3, 4]})
+    s = esci.sample(df, n_rows=5, seed=0)
+    assert 0 < len(s) <= 5
+    counts = df.query_id.value_counts()
+    assert all((s.query_id == q).sum() == counts[q] for q in s.query_id.unique())  # no query cut in half
+    assert s.equals(esci.sample(df, n_rows=5, seed=0))  # same seed, same sample

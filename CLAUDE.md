@@ -10,7 +10,8 @@ This is the owner's first fine-tuning project. Treat every step as a lesson:
 
 ## How we build
 
-- TDD with the `mattpocock-skills:tdd` skill: agree the seams with the owner, then go one red→green slice at a time.
+- Claude drives the coding and explains each step and decision as it goes. Choose seams, slices and routine technical decisions yourself and explain them. Ask the owner only about cost, scope changes, or anything hard to reverse.
+- TDD with the `mattpocock-skills:tdd` skill: one red→green slice at a time.
 - Tests prove the code around the model (data loading, prompt formatting, output parsing, metrics). Eval numbers prove the model: every eval run writes its numbers to `results/` before we move on.
 - The test split stays held out: nothing from it reaches training, few-shot examples or prompt tuning.
 - Code style: ponytail (smallest complete change, short and to the point).

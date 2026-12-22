@@ -23,6 +23,12 @@ def split(df: pd.DataFrame, val_frac: float = 0.1, seed: int = 0):
     return train[~is_val], train[is_val], test
 
 
+SYSTEM = """Judge how well a product matches a shopper's search query. Answer with exactly one word:
+Exact: relevant and meets every specification in the query.
+Substitute: misses some part of the query but could do the same job.
+Complement: doesn't meet the query but is used together with a matching product.
+Irrelevant: unrelated, or misses a central part of the query."""
+
 LABELS = {"exact": "E", "substitute": "S", "complement": "C", "irrelevant": "I"}
 
 
@@ -36,3 +42,22 @@ def to_prompt(row) -> str:
     if pd.notna(row["product_brand"]):
         lines.append(f"Brand: {row['product_brand']}")
     return "\n".join(lines)
+
+
+def score(gold, pred) -> dict:
+    """Accuracy, macro-F1 over E/S/C/I, and share of invalid (None) answers. Invalid counts as wrong."""
+    gold, pred = pd.Series(list(gold)), pd.Series(list(pred))
+    f1 = {}
+    for label in "ESCI":
+        tp = ((pred == label) & (gold == label)).sum()
+        seen = (pred == label).sum() + (gold == label).sum()
+        f1[label] = float(2 * tp / seen) if seen else 0.0  # F1 = 2TP / (2TP + FP + FN)
+    return {"accuracy": float((pred == gold).mean()), "macro_f1": sum(f1.values()) / 4,
+            "invalid": float(pred.isna().mean()), "f1": f1}
+
+
+def sample(df: pd.DataFrame, n_rows: int, seed: int = 0) -> pd.DataFrame:
+    """Random whole queries, added until the next one would exceed n_rows. Fixed seed = same sample every run."""
+    sizes = df.query_id.value_counts().sample(frac=1, random_state=seed)
+    keep = sizes[sizes.cumsum() <= n_rows].index
+    return df[df.query_id.isin(keep)]

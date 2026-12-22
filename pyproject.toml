@@ -3,6 +3,7 @@ name = "esci-slm"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
+    "mlx-lm>=0.32.2",
     "pandas>=3.1.2",
     "pyarrow>=27.0.0",
 ]
