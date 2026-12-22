@@ -61,3 +61,11 @@ def sample(df: pd.DataFrame, n_rows: int, seed: int = 0) -> pd.DataFrame:
     sizes = df.query_id.value_counts().sample(frac=1, random_state=seed)
     keep = sizes[sizes.cumsum() <= n_rows].index
     return df[df.query_id.isin(keep)]
+
+
+def to_chat(row) -> dict:
+    """One training example in mlx-lm's chat format; the assistant turn is the answer we teach."""
+    word = {code: w for w, code in LABELS.items()}[row["esci_label"]].capitalize()
+    return {"messages": [{"role": "system", "content": SYSTEM},
+                         {"role": "user", "content": to_prompt(row)},
+                         {"role": "assistant", "content": word}]}

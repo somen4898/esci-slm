@@ -1,0 +1,15 @@
+{
+  "model": "mlx-community/Qwen3.5-0.8B-4bit",
+  "adapter": "adapters/smoke-0.8b",
+  "rows": 1995,
+  "seconds": 127.3,
+  "accuracy": 0.7097744360902256,
+  "macro_f1": 0.2075637642919965,
+  "invalid": 0.0,
+  "f1": {
+    "E": 0.830255057167986,
+    "S": 0.0,
+    "C": 0.0,
+    "I": 0.0
+  }
+}

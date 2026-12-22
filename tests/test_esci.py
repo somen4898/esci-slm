@@ -59,3 +59,12 @@ def test_sample_takes_whole_queries_up_to_the_row_budget():
     counts = df.query_id.value_counts()
     assert all((s.query_id == q).sum() == counts[q] for q in s.query_id.unique())  # no query cut in half
     assert s.equals(esci.sample(df, n_rows=5, seed=0))  # same seed, same sample
+
+
+def test_chat_example_ends_with_the_label_word():
+    row = pd.Series({"query": "usb c cable", "product_title": "Anker USB-C Cable 6ft", "product_brand": None, "esci_label": "S"})
+    m = esci.to_chat(row)["messages"]
+    assert [x["role"] for x in m] == ["system", "user", "assistant"]
+    assert m[1]["content"] == "Query: usb c cable\nProduct: Anker USB-C Cable 6ft"
+    assert m[2]["content"] == "Substitute"
+    assert esci.parse_label(m[2]["content"]) == "S"  # what we train on is exactly what we accept
