@@ -68,3 +68,9 @@ def test_chat_example_ends_with_the_label_word():
     assert m[1]["content"] == "Query: usb c cable\nProduct: Anker USB-C Cable 6ft"
     assert m[2]["content"] == "Substitute"
     assert esci.parse_label(m[2]["content"]) == "S"  # what we train on is exactly what we accept
+
+
+def test_mix_takes_exact_label_shares():
+    df = pd.DataFrame({"esci_label": ["E"] * 500 + ["S"] * 200 + ["C"] * 50 + ["I"] * 100})
+    picked = esci.mix(df, n=100, shares={"E": 0.4, "S": 0.3, "I": 0.2, "C": 0.1})
+    assert picked.esci_label.value_counts().to_dict() == {"E": 40, "S": 30, "I": 20, "C": 10}

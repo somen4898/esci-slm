@@ -69,3 +69,9 @@ def to_chat(row) -> dict:
     return {"messages": [{"role": "system", "content": SYSTEM},
                          {"role": "user", "content": to_prompt(row)},
                          {"role": "assistant", "content": word}]}
+
+
+def mix(df: pd.DataFrame, n: int, shares: dict, seed: int = 0) -> pd.DataFrame:
+    """n rows with the given label shares (e.g. {"E": 0.4, ...}), shuffled."""
+    parts = [df[df.esci_label == label].sample(round(n * share), random_state=seed) for label, share in shares.items()]
+    return pd.concat(parts).sample(frac=1, random_state=seed)
