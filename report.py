@@ -15,6 +15,7 @@ NAMES = {
     "adapters__2b-lr1e-5": ("2B LoRA · 2k ex · LR 1e-5", "fine-tuned"),
     "adapters__2b-balanced": ("2B LoRA · 2k balanced · LR 1e-5", "fine-tuned"),
     "adapters__2b-8k": ("2B LoRA · 8k ex · LR 1e-5", "fine-tuned"),
+    "modernbert_2000": ("ModernBERT-base encoder · 2k ex", "encoder"),
     "modernbert_20000": ("ModernBERT-base encoder · 20k ex", "encoder"),
 }
 COLORS = {"fine-tuned": "#257de0", "frontier": "#f47230", "baseline": "#00b894", "encoder": "#6a4ce2"}
