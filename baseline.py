@@ -1,4 +1,4 @@
-"""Score a model on the fixed eval sample. Usage: python baseline.py always-exact | <mlx model> [adapter dir]"""
+"""Score a model on the fixed eval sample. Usage: python baseline.py always-exact | <folder of id<TAB>label .tsv files> | <mlx model> [adapter dir]"""
 import json, sys, time
 from pathlib import Path
 
@@ -10,6 +10,9 @@ rows = esci.sample(esci.split(esci.load())[2], n_rows=2000, seed=0)
 start = time.perf_counter()
 if name == "always-exact":
     pred = ["E"] * len(rows)
+elif Path(name).is_dir():  # labels written outside this script, e.g. by Claude agents
+    labels = dict(line.split("\t") for f in Path(name).glob("*.tsv") for line in f.read_text().splitlines())
+    pred = [esci.parse_label(labels.get(str(i), "")) for i in rows.example_id]  # missing id = invalid
 else:
     from mlx_lm import batch_generate, load
     model, tok = load(name, adapter_path=adapter)

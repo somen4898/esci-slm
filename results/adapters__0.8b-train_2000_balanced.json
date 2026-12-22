@@ -1,0 +1,15 @@
+{
+  "model": "mlx-community/Qwen3.5-0.8B-4bit",
+  "adapter": "adapters/0.8b-train_2000_balanced",
+  "rows": 1995,
+  "seconds": 136.7,
+  "accuracy": 0.01904761904761905,
+  "macro_f1": 0.009345794392523364,
+  "invalid": 0.0,
+  "f1": {
+    "E": 0.0,
+    "S": 0.0,
+    "C": 0.037383177570093455,
+    "I": 0.0
+  }
+}

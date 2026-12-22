@@ -10,7 +10,8 @@ This is the owner's first fine-tuning project. Treat every step as a lesson:
 
 ## How we build
 
-- Claude drives the coding and explains each step and decision as it goes. Choose seams, slices and routine technical decisions yourself and explain them. Ask the owner only about cost, scope changes, or anything hard to reverse.
+- Claude drives the coding; the owner learns by following along. Before running anything (a training run, an eval, a data step), explain first: what we're doing, why (the question it answers), the settings that matter in plain words, and what result we expect. Then run it, then compare the result with the expectation. Explaining after the fact doesn't count.
+- Choose seams, slices and routine technical decisions yourself. Ask the owner only about cost, scope changes, or anything hard to reverse.
 - TDD with the `mattpocock-skills:tdd` skill: one red→green slice at a time.
 - Tests prove the code around the model (data loading, prompt formatting, output parsing, metrics). Eval numbers prove the model: every eval run writes its numbers to `results/` before we move on.
 - The test split stays held out: nothing from it reaches training, few-shot examples or prompt tuning.
