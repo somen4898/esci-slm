@@ -1,5 +1,6 @@
 {
   "model": "always-exact",
+  "adapter": null,
   "rows": 1995,
   "seconds": 0.0,
   "accuracy": 0.7097744360902256,

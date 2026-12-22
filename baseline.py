@@ -32,5 +32,8 @@ seconds = time.perf_counter() - start
 result = {"model": name, "adapter": adapter, "rows": len(rows), "seconds": round(seconds, 1), **esci.score(rows.esci_label, pred)}
 out = Path("results/val" if on_val else "results")
 out.mkdir(parents=True, exist_ok=True)
-(out / f"{(adapter or name).replace('/', '__')}.json").write_text(json.dumps(result, indent=2))
+stem = (adapter or name).replace('/', '__')
+(out / f"{stem}.json").write_text(json.dumps(result, indent=2))
+(out / "preds").mkdir(exist_ok=True)  # per-row answers, for error analysis
+(out / "preds" / f"{stem}.tsv").write_text("".join(f"{i}\t{p or 'invalid'}\n" for i, p in zip(rows.example_id, pred)))
 print(json.dumps(result, indent=2))

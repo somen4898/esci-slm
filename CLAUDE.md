@@ -18,4 +18,15 @@ This is the owner's first fine-tuning project. Treat every step as a lesson:
 - Code style: ponytail (smallest complete change, short and to the point).
 - Before anything with per-use cost (frontier API calls, rented GPUs), state the estimated cost and a free alternative, and wait for a yes.
 
+## Before any training or eval run
+
+Read `docs/adr/`. The lessons we paid for:
+- LR 1e-5 with mlx-lm: its LoRA scale is 20, so 1e-4 collapses the model to one constant answer (ADR-0003).
+- Always pass `--grad-checkpoint`: Qwen3.5 runs out of GPU memory without it (ADR-0003).
+- Judge runs by exam scores and `probe.py` (is the model still reading the input?), never by training loss.
+- Choose settings on validation (`EVAL_SPLIT=val`). The test score is recorded, never used to choose (ADR-0004).
+- One GPU job at a time: parallel jobs skew both timings and results.
+
+Commands: `uv run pytest`, `python prepare.py <n> [natural|balanced|capped]`, `python baseline.py <model> [adapter]`, `python report.py`.
+
 Background research: `docs/research/`.
