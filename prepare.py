@@ -1,5 +1,6 @@
 """Write mlx-lm training files. Usage: python prepare.py <n_train> [balanced]"""
-import json, sys
+import json
+import sys
 from pathlib import Path
 
 import esci

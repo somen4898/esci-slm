@@ -1,5 +1,6 @@
 """Diagnostic: label probabilities on 200 eval rows. Usage: python probe.py <mlx model> [adapter dir ...]"""
 import sys
+
 import mlx.core as mx
 import numpy as np
 from mlx_lm import load
