@@ -14,6 +14,7 @@ NAMES = {
     "adapters__0.8b-lr1e-5": ("0.8B LoRA · 2k ex · LR 1e-5", "fine-tuned"),
     "adapters__2b-lr1e-5": ("2B LoRA · 2k ex · LR 1e-5", "fine-tuned"),
     "adapters__2b-balanced": ("2B LoRA · 2k balanced · LR 1e-5", "fine-tuned"),
+    "adapters__2b-capped": ("2B LoRA · 2k capped · LR 1e-5", "fine-tuned"),
     "adapters__2b-8k": ("2B LoRA · 8k ex · LR 1e-5", "fine-tuned"),
     "modernbert_2000": ("ModernBERT-base encoder · 2k ex", "encoder"),
     "modernbert_20000": ("ModernBERT-base encoder · 20k ex", "encoder"),

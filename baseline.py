@@ -1,5 +1,7 @@
-"""Score a model on the fixed eval sample. Usage: python baseline.py always-exact | <folder of id<TAB>label .tsv files> | <mlx model> [adapter dir]"""
+"""Score a model on the fixed eval sample. Set EVAL_SPLIT=val to score on validation (for choosing settings; test is for the final report only).
+Usage: python baseline.py always-exact | <folder of id<TAB>label .tsv files> | <mlx model> [adapter dir]"""
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -8,7 +10,8 @@ import esci
 
 name = sys.argv[1]
 adapter = sys.argv[2] if len(sys.argv) > 2 else None
-rows = esci.sample(esci.split(esci.load())[2], n_rows=2000, seed=0)
+on_val = os.environ.get("EVAL_SPLIT") == "val"
+rows = esci.sample(esci.split(esci.load())[1 if on_val else 2], n_rows=2000, seed=0)
 start = time.perf_counter()
 if name == "always-exact":
     pred = ["E"] * len(rows)
@@ -27,6 +30,7 @@ else:
     print("sample answers:", texts[:8])
 seconds = time.perf_counter() - start
 result = {"model": name, "adapter": adapter, "rows": len(rows), "seconds": round(seconds, 1), **esci.score(rows.esci_label, pred)}
-Path("results").mkdir(exist_ok=True)
-Path(f"results/{(adapter or name).replace('/', '__')}.json").write_text(json.dumps(result, indent=2))
+out = Path("results/val" if on_val else "results")
+out.mkdir(parents=True, exist_ok=True)
+(out / f"{(adapter or name).replace('/', '__')}.json").write_text(json.dumps(result, indent=2))
 print(json.dumps(result, indent=2))
